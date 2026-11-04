@@ -53,7 +53,7 @@ export function StartupProfileForm({ startup, userId }: StartupProfileFormProps)
     try {
       const result = startup
         ? await updateStartup(startup.id, formData)
-        : await createStartup({ ...formData, user_id: userId })
+        : await createStartup(formData)
 
       if (result.error) {
         throw new Error(result.error)

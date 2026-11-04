@@ -1,30 +1,31 @@
-# EthioTech dashboard
+# EthioTech Dashboard
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+A KPI dashboard for Ethiopian tech startups: revenue and MRR, users, burn rate and runway, funding rounds, expenses, a startup health score, alerts and an ecosystem view.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/signupforallthings6-1209s-projects/v0-ethio-tech-dashboard)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/hwqNzBrpK38)
+> **Demo mode.** With no Supabase keys configured, the app runs on a seeded demo startup ("Addis Pay", fake numbers) held in server memory. Changes you make last only while the server instance stays warm.
 
-## Overview
+## Run locally
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+```bash
+pnpm install
+pnpm dev
+```
 
-## Deployment
+Open http://localhost:3000 and sign in with **demo@ethiotech.et** / **demo1234** (the login page has a "Fill demo credentials" button). Signing up creates a fresh demo user with no startup, so you can try onboarding.
 
-Your project is live at:
+## Use a real Supabase project
 
-**[https://vercel.com/signupforallthings6-1209s-projects/v0-ethio-tech-dashboard](https://vercel.com/signupforallthings6-1209s-projects/v0-ethio-tech-dashboard)**
+1. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Run `scripts/01-create-tables.sql` to `04-seed-data.sql` in the Supabase SQL editor.
+3. Restart `pnpm dev`. Demo mode turns off automatically when both variables are set.
 
-## Build your app
+## Build
 
-Continue building your app on:
+```bash
+npx tsc --noEmit
+pnpm build
+```
 
-**[https://v0.app/chat/hwqNzBrpK38](https://v0.app/chat/hwqNzBrpK38)**
+## Stack
 
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind 4, Radix UI, Recharts, Supabase (Auth + Postgres).

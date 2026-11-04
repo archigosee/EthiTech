@@ -1,10 +1,15 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
+import { DEMO_COOKIE, isDemoMode, parseDemoUser } from "@/lib/demo/mock-client"
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   })
+
+  if (isDemoMode()) {
+    return gate(request, parseDemoUser(request.cookies.get(DEMO_COOKIE)?.value), supabaseResponse)
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -29,8 +34,12 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
+  return gate(request, user, supabaseResponse)
+}
+
+function gate(request: NextRequest, user: unknown, supabaseResponse: NextResponse) {
   // Protected routes
-  const protectedRoutes = ["/dashboard", "/settings", "/finance", "/growth", "/operations", "/ecosystem"]
+  const protectedRoutes = ["/dashboard", "/settings", "/finance", "/growth", "/operations", "/ecosystem", "/analytics", "/alerts"]
   const isProtectedRoute = protectedRoutes.some((route) => request.nextUrl.pathname.startsWith(route))
 
   if (!user && isProtectedRoute) {
@@ -39,7 +48,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  if (user && (request.nextUrl.pathname === "/login" || request.nextUrl.pathname === "/signup")) {
+  if (user && ["/", "/login", "/signup"].includes(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = "/dashboard"
     return NextResponse.redirect(url)
@@ -48,7 +57,7 @@ export async function updateSession(request: NextRequest) {
   return supabaseResponse
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   return await updateSession(request)
 }
 

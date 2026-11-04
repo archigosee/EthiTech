@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createClient } from "@/lib/supabase/client"
+import { isDemoMode } from "@/lib/demo/mock-client"
+import { DEMO_USER } from "@/lib/demo/seed"
 
 export function LoginForm() {
   const [email, setEmail] = useState("")
@@ -42,6 +44,25 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {isDemoMode() && (
+        <div className="text-sm rounded-md border border-amber-500/40 bg-amber-500/10 p-3">
+          <p className="font-medium">Demo mode</p>
+          <p className="text-muted-foreground">
+            Sign in with <span className="font-mono">{DEMO_USER.email}</span> /{" "}
+            <span className="font-mono">{DEMO_USER.password}</span>
+          </p>
+          <button
+            type="button"
+            className="mt-2 text-primary underline underline-offset-2"
+            onClick={() => {
+              setEmail(DEMO_USER.email)
+              setPassword(DEMO_USER.password)
+            }}
+          >
+            Fill demo credentials
+          </button>
+        </div>
+      )}
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
         <Input
