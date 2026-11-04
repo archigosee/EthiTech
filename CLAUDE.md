@@ -18,7 +18,9 @@
 
 ## 4. Key paths
 - `lib/supabase/{server,client}.ts`: Supabase clients (return the demo mock when env vars are missing)
-- `lib/demo/`: demo-mode mock client + seed data
+- `lib/demo/seed.ts`: demo user (demo@ethiotech.et / demo1234) + seeded "Addis Pay" startup, 12 months metrics, funding, expenses, alerts, settings
+- `lib/demo/mock-client.ts`: `isDemoMode()`, in-memory query-builder mock (server), demo cookie `ethiotech-demo-user`
+- `lib/demo/browser-client.ts`: demo sign-in/sign-up/sign-out (sets the cookie)
 - `proxy.ts`: Next 16 proxy (auth gate for protected routes)
 - `lib/actions/*-actions.ts`: server actions (startups, metrics, expenses, funding, alerts, settings)
 - `lib/utils/health-score.ts`: startup health score calc
@@ -39,16 +41,21 @@
 
 ## 7. MVP checklist
 - [x] Review + CLAUDE.md
-- [ ] Demo mode: mock Supabase client + seeded startup, demo login
-- [ ] Build passes; all main pages render in demo mode
-- [ ] Add metrics / expense / funding round works in demo mode
-- [ ] DEMO label in UI; README rewritten; .env.example
-- [ ] Deployed to Vercel, URL recorded
+- [x] Demo mode: mock Supabase client + seeded startup, demo login (auto when Supabase env vars unset)
+- [x] Build passes; all main pages render in demo mode (checked live with demo cookie)
+- [ ] UI forms for add metrics / expense / funding round (server actions exist in lib/actions, no form calls them yet)
+- [ ] finance/growth/operations pages read seeded data (now hardcoded arrays in the page files)
+- [x] DEMO MODE badge (app/layout.tsx), demo creds on login, README, .env.example
+- [x] Deployed: https://ethiotech-demo.vercel.app (project ethiotech-demo; Git integration disconnected)
 - [ ] Portfolio updated
 
 ## 8. Gotchas
-- `proxy.ts` must export `proxy` (Next 16), not `middleware`.
-- `app/page.tsx` redirects to "/(marketing)" which is a route group, not a URL; check landing routing.
+- `proxy.ts` exports `proxy` (Next 16); demo mode gates routes from the demo cookie.
+- Landing is `app/(marketing)/page.tsx` at "/" (old app/page.tsx removed); proxy sends signed-in users from "/" to /dashboard.
+- Demo writes live in server memory (globalThis): they reset on cold start and may not show across Vercel instances.
+- Mock implements only eq filters; add methods to `DemoQuery` if pages start using gte/in/etc.
+- `.env*` is gitignored with `!.env.example` exception.
+- Mock smoke test: `npx -y tsx <script>.mts` importing `file:///C:/.../lib/demo/mock-client.ts`.
 
 ## 9. Last updated
-- 2026-11-04: first review; CLAUDE.md written.
+- 2026-11-04: first review; demo mode (mock Supabase + seed), proxy fix, DEMO badge, README; deployed.
