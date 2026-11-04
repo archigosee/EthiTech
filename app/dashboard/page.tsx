@@ -4,6 +4,7 @@ import { DashboardLayout } from "@/components/dashboard-layout"
 import { StatCard } from "@/components/stat-card"
 import { RevenueChart } from "@/components/charts/revenue-chart"
 import { UserGrowthChart } from "@/components/charts/user-growth-chart"
+import { RecordData } from "@/components/forms/record-data"
 import { DollarSign, Users, TrendingUp, Clock, Target, Rocket } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import Link from "next/link"
@@ -24,18 +25,26 @@ export default async function DashboardPage() {
   const { data: startups } = await supabase.from("startups").select("*").eq("user_id", user.id).single()
 
   // Fetch latest metrics if startup exists
-  let latestMetrics = null
+  let latestMetrics: any = null
+  let prevMetrics: any = null
   if (startups) {
     const { data: metrics } = await supabase
       .from("metrics")
       .select("*")
       .eq("startup_id", startups.id)
       .order("metric_date", { ascending: false })
-      .limit(1)
-      .single()
+      .limit(2)
 
-    latestMetrics = metrics
+    latestMetrics = metrics?.[0] ?? null
+    prevMetrics = metrics?.[1] ?? null
   }
+  const mom = (k: string) => {
+    const a = Number(latestMetrics?.[k] || 0)
+    const b = Number(prevMetrics?.[k] || 0)
+    return b ? Math.round(((a - b) / b) * 1000) / 10 : 0
+  }
+  // Remount the client charts when metrics change so they refetch.
+  const chartKey = `${latestMetrics?.id ?? "none"}-${latestMetrics?.updated_at ?? ""}`
 
   return (
     <DashboardLayout user={user} startupId={startups?.id}>
@@ -69,14 +78,14 @@ export default async function DashboardPage() {
               <StatCard
                 title="Monthly Revenue"
                 value={latestMetrics?.revenue ? `ETB ${latestMetrics.revenue.toLocaleString()}` : "ETB 0"}
-                change={12.5}
+                change={mom("revenue")}
                 changeLabel="vs last month"
                 icon={DollarSign}
               />
               <StatCard
                 title="Active Users"
                 value={latestMetrics?.users_active?.toLocaleString() || "0"}
-                change={23.8}
+                change={mom("users_active")}
                 changeLabel="vs last month"
                 icon={Users}
               />
@@ -85,14 +94,14 @@ export default async function DashboardPage() {
               <StatCard
                 title="Burn Rate"
                 value={latestMetrics?.burn_rate ? `ETB ${latestMetrics.burn_rate.toLocaleString()}/mo` : "ETB 0/mo"}
-                change={-5.1}
+                change={mom("burn_rate")}
                 changeLabel="vs last month"
                 icon={Clock}
               />
               <StatCard
                 title="Runway"
                 value={latestMetrics?.runway_months ? `${latestMetrics.runway_months} months` : "N/A"}
-                change={2.5}
+                change={mom("runway_months")}
                 changeLabel="vs last month"
                 icon={Rocket}
               />
@@ -100,9 +109,11 @@ export default async function DashboardPage() {
 
             {/* Charts */}
             <div className="grid gap-6 lg:grid-cols-2">
-              <RevenueChart startupId={startups.id} />
-              <UserGrowthChart startupId={startups.id} />
+              <RevenueChart key={`rev-${chartKey}`} startupId={startups.id} />
+              <UserGrowthChart key={`usr-${chartKey}`} startupId={startups.id} />
             </div>
+
+            <RecordData startupId={startups.id} />
           </>
         )}
       </div>
