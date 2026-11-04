@@ -101,7 +101,8 @@ export default async function DashboardPage() {
               <StatCard
                 title="Runway"
                 value={latestMetrics?.runway_months ? `${latestMetrics.runway_months} months` : "N/A"}
-                change={mom("runway_months")}
+                change={Number(latestMetrics?.runway_months || 0) - Number(prevMetrics?.runway_months || 0)}
+                changeUnit=" mo"
                 changeLabel="vs last month"
                 icon={Rocket}
               />

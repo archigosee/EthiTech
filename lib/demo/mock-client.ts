@@ -143,7 +143,9 @@ class DemoQuery implements PromiseLike<Result> {
       const items = Array.isArray(this.payload) ? this.payload : [this.payload ?? {}]
       const keys = CONFLICT_KEYS[this.table]
       const written: Row[] = []
-      for (const item of items) {
+      for (const raw of items) {
+        // Like Supabase/JSON: keys with undefined values are not written.
+        const item = Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined))
         const existing =
           this.op === "upsert"
             ? rows.find((r) => (item.id ? r.id === item.id : keys ? keys.every((k) => r[k] === item[k]) : false))
@@ -168,7 +170,8 @@ class DemoQuery implements PromiseLike<Result> {
 
     if (this.op === "update") {
       const hit = rows.filter((r) => this.matches(r))
-      hit.forEach((r) => Object.assign(r, this.payload, { updated_at: now }))
+      const patch = Object.fromEntries(Object.entries(this.payload ?? {}).filter(([, v]) => v !== undefined))
+      hit.forEach((r) => Object.assign(r, patch, { updated_at: now }))
       return this.shape(hit)
     }
 
