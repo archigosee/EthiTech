@@ -7,11 +7,12 @@ interface StatCardProps {
   value: string
   change?: number
   changeLabel?: string
+  changeUnit?: string
   icon: LucideIcon
   iconColor?: string
 }
 
-export function StatCard({ title, value, change, changeLabel, icon: Icon, iconColor = "text-primary" }: StatCardProps) {
+export function StatCard({ title, value, change, changeLabel, changeUnit = "%", icon: Icon, iconColor = "text-primary" }: StatCardProps) {
   const isPositive = change && change > 0
   const isNegative = change && change < 0
 
@@ -34,7 +35,8 @@ export function StatCard({ title, value, change, changeLabel, icon: Icon, iconCo
                 )}
               >
                 {change > 0 ? "+" : ""}
-                {change}%
+                {change}
+                {changeUnit}
               </span>
               {changeLabel && <span className="text-sm text-muted-foreground">{changeLabel}</span>}
             </div>

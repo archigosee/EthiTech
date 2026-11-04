@@ -76,6 +76,7 @@ export default async function FinancePage() {
             title="Total Funding"
             value={compact(totalFunding)}
             change={funding.length}
+            changeUnit=""
             changeLabel={funding.length === 1 ? "round" : "rounds"}
             icon={DollarSign}
           />
@@ -90,7 +91,8 @@ export default async function FinancePage() {
             title="Runway"
             value={latest?.runway_months ? `${latest.runway_months} months` : "N/A"}
             change={latest && prev ? Number(latest.runway_months || 0) - Number(prev.runway_months || 0) : 0}
-            changeLabel="months vs last month"
+            changeUnit=" mo"
+            changeLabel="vs last month"
             icon={Rocket}
           />
           <StatCard
