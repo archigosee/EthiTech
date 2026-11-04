@@ -26,7 +26,8 @@
 - `lib/utils/health-score.ts`: startup health score calc
 - `app/{dashboard,analytics,finance,growth,operations,ecosystem,alerts,settings}/page.tsx`: pages (server components querying Supabase)
 - `app/(marketing)/page.tsx`: landing; `app/login`, `app/signup`
-- `components/charts/*`, `components/analytics/*`, `components/dashboard-layout.tsx`
+- `components/forms/record-data.tsx`: tabbed forms calling addMetrics/addExpense/addFundingRound, then router.refresh()
+- `components/charts/*`, `components/analytics/*`, `components/dashboard-layout.tsx`, `components/stat-card.tsx` (changeUnit prop, default "%")
 - `scripts/01..04-*.sql`: Postgres schema, RLS, functions, (empty) seed
 
 ## 5. Architecture / data
@@ -43,13 +44,16 @@
 - [x] Review + CLAUDE.md
 - [x] Demo mode: mock Supabase client + seeded startup, demo login (auto when Supabase env vars unset)
 - [x] Build passes; all main pages render in demo mode (checked live with demo cookie)
-- [ ] UI forms for add metrics / expense / funding round (server actions exist in lib/actions, no form calls them yet)
-- [ ] finance/growth/operations pages read seeded data (now hardcoded arrays in the page files)
+- [x] Record-data forms (monthly metrics, expense, funding round) on dashboard + finance; tested live in browser
+- [x] Finance page reads real data
+- [ ] growth/operations pages read real data (still hardcoded arrays in the page files)
 - [x] DEMO MODE badge (app/layout.tsx), demo creds on login, README, .env.example
 - [x] Deployed: https://ethiotech-demo.vercel.app (project ethiotech-demo; Git integration disconnected)
 - [ ] Portfolio updated
 
 ## 8. Gotchas
+- Client charts (revenue, user growth) fetch on mount; dashboard passes a `key` from latest metric updated_at so they remount after saves.
+- Mock drops undefined fields on writes (like Supabase), so blank optional form fields keep existing values.
 - `proxy.ts` exports `proxy` (Next 16); demo mode gates routes from the demo cookie.
 - Landing is `app/(marketing)/page.tsx` at "/" (old app/page.tsx removed); proxy sends signed-in users from "/" to /dashboard.
 - Demo writes live in server memory (globalThis): they reset on cold start and may not show across Vercel instances.
@@ -58,4 +62,4 @@
 - Mock smoke test: `npx -y tsx <script>.mts` importing `file:///C:/.../lib/demo/mock-client.ts`.
 
 ## 9. Last updated
-- 2026-11-04: first review; demo mode (mock Supabase + seed), proxy fix, DEMO badge, README; deployed.
+- 2026-11-04: demo mode, record-data forms, finance page on real data, StatCard units; deployed.
