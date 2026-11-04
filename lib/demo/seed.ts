@@ -40,7 +40,7 @@ export function createSeed(): DemoDb {
   for (let i = 11; i >= 0; i--) {
     const step = 11 - i
     const revenue = Math.round(180000 * Math.pow(1.11, step))
-    const expenses = Math.round(260000 + step * 9000)
+    const expenses = Math.round(380000 + step * 25000)
     const usersTotal = Math.round(1400 * Math.pow(1.14, step))
     const burn = Math.max(expenses - revenue, 0)
     metrics.push({
@@ -56,7 +56,7 @@ export function createSeed(): DemoDb {
       mrr: revenue,
       arr: revenue * 12,
       burn_rate: burn,
-      runway_months: burn > 0 ? Math.round(9800000 / burn) : 36,
+      runway_months: burn > 0 ? Math.round(2400000 / burn) : 36,
       created_at: now,
       updated_at: now,
     })
@@ -136,9 +136,9 @@ export function createSeed(): DemoDb {
         startup_id: STARTUP_ID,
         alert_type: "burn_rate",
         severity: "warning",
-        message: "Monthly burn is above your 100,000 ETB threshold.",
+        message: `Monthly burn (${latest.burn_rate.toLocaleString("en-US")} ETB) is above your 80,000 ETB threshold.`,
         metric_value: latest.burn_rate,
-        threshold_value: 100000,
+        threshold_value: 80000,
         is_read: false,
         created_at: daysAgo(1),
       },
@@ -158,7 +158,7 @@ export function createSeed(): DemoDb {
         startup_id: STARTUP_ID,
         alert_type: "runway",
         severity: "info",
-        message: "Runway is above 12 months.",
+        message: `Runway is ${latest.runway_months} months at the current burn.`,
         metric_value: latest.runway_months,
         threshold_value: 12,
         is_read: true,
@@ -171,7 +171,7 @@ export function createSeed(): DemoDb {
         startup_id: STARTUP_ID,
         currency: "ETB",
         fiscal_year_start: 7,
-        alert_thresholds: { burn_rate: 100000, runway_months: 6 },
+        alert_thresholds: { burn_rate: 80000, runway_months: 6 },
         custom_kpis: [],
         created_at: now,
         updated_at: now,
