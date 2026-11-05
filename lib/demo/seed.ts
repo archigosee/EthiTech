@@ -63,6 +63,42 @@ export function createSeed(): DemoDb {
   }
   const latest = metrics[metrics.length - 1]
 
+  // User segments for the last two months: integer counts that sum exactly to users_total.
+  // Mixes drift a little month to month (Telegram and regional cities growing).
+  const split = (total: number, weights: [string, number][]) => {
+    const raw = weights.map(([label, w]) => [label, Math.floor(total * w)] as [string, number])
+    raw[0][1] += total - raw.reduce((a, [, n]) => a + n, 0) // remainder to the largest bucket
+    return raw
+  }
+  const segments: Row[] = []
+  const segMonths: [Row, [string, number][], [string, number][]][] = [
+    [
+      metrics[metrics.length - 2],
+      [["Organic / word of mouth", 0.44], ["Telegram & social", 0.24], ["Merchant referrals", 0.18], ["Paid ads", 0.09], ["Direct", 0.05]],
+      [["Addis Ababa", 0.58], ["Dire Dawa", 0.12], ["Mekelle", 0.1], ["Bahir Dar", 0.08], ["Hawassa", 0.06], ["Other", 0.06]],
+    ],
+    [
+      latest,
+      [["Organic / word of mouth", 0.42], ["Telegram & social", 0.27], ["Merchant referrals", 0.18], ["Paid ads", 0.08], ["Direct", 0.05]],
+      [["Addis Ababa", 0.55], ["Dire Dawa", 0.12], ["Mekelle", 0.1], ["Bahir Dar", 0.09], ["Hawassa", 0.07], ["Other", 0.07]],
+    ],
+  ]
+  for (const [m, channels, cities] of segMonths) {
+    for (const [dimension, weights] of [["channel", channels], ["city", cities]] as const) {
+      for (const [label, users] of split(m.users_total, weights)) {
+        segments.push({
+          id: `demo-seg-${segments.length + 1}`,
+          startup_id: STARTUP_ID,
+          as_of: m.metric_date,
+          dimension,
+          label,
+          users,
+          created_at: now,
+        })
+      }
+    }
+  }
+
   return {
     profiles: [
       {
@@ -129,6 +165,7 @@ export function createSeed(): DemoDb {
       created_at: now,
       updated_at: now,
     })),
+    user_segments: segments,
     goals: [
       { id: "demo-goal-1", startup_id: STARTUP_ID, title: "Reach 1M ETB MRR", description: "Monthly recurring revenue target", target_value: 1000000, current_value: latest.mrr, metric_type: "revenue", target_date: "2027-06-30", status: "in_progress", created_at: now, updated_at: now },
       { id: "demo-goal-2", startup_id: STARTUP_ID, title: "10,000 active users", description: "Monthly active merchants and customers", target_value: 10000, current_value: latest.users_active, metric_type: "users", target_date: "2027-03-31", status: "in_progress", created_at: now, updated_at: now },

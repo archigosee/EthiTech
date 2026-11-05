@@ -28,10 +28,10 @@
 - `app/(marketing)/page.tsx`: landing; `app/login`, `app/signup`
 - `components/forms/record-data.tsx`: tabbed forms calling addMetrics/addExpense/addFundingRound, then router.refresh()
 - `components/charts/*`, `components/analytics/*`, `components/dashboard-layout.tsx`, `components/stat-card.tsx` (changeUnit prop, default "%")
-- `scripts/01..04-*.sql`: Postgres schema, RLS, functions, (empty) seed
+- `scripts/01..05-*.sql`: Postgres schema, RLS, functions, (empty) seed, 05 user_segments
 
 ## 5. Architecture / data
-- Tables: profiles, startups(user_id), metrics(startup_id, metric_date, revenue, expenses, profit, users_*, mrr, arr, burn_rate, runway_months), funding_rounds, expenses, goals, alerts, settings(startup_id unique).
+- Tables: profiles, startups(user_id), metrics(startup_id, metric_date, revenue, expenses, profit, users_*, mrr, arr, burn_rate, runway_months), funding_rounds, expenses, goals, alerts, settings(startup_id unique), user_segments(startup_id, as_of, dimension channel|city, label, users).
 - Pages call `createClient()` then `auth.getUser()` and query builder (`from/select/eq/order/limit/single/insert/update/upsert`).
 - Supabase API subset used: auth getUser/signInWithPassword/signUp/signOut; query chains above. The mock implements only these.
 
@@ -50,6 +50,7 @@
 - [x] DEMO MODE badge (app/layout.tsx), demo creds on login, README, .env.example
 - [x] Deployed: https://ethiotech-demo.vercel.app (project ethiotech-demo; Git integration disconnected)
 - [x] Portfolio updated (live link + new summary) — project DONE 2026-11-05
+- [x] Growth page channel/city split from seeded `user_segments` (no more estimated shares)
 
 ## 8. Gotchas
 - Client charts (revenue, user growth) fetch on mount; dashboard passes a `key` from latest metric updated_at so they remount after saves.
@@ -59,9 +60,9 @@
 - Demo writes live in server memory (globalThis): they reset on cold start and may not show across Vercel instances.
 - Mock implements only eq filters; add methods to `DemoQuery` if pages start using gte/in/etc.
 - `.env*` is gitignored with `!.env.example` exception.
-- Schema has no acquisition-channel/city columns: growth page applies fixed shares (CHANNEL_SHARES/CITY_SHARES) to users_total, labelled "Estimated".
+- Growth channels/cities come from `user_segments` (seeded for the last 2 months, sums = users_total). New months recorded via the form have no segments until a segments form exists; the page then shows "No channel data".
 - Live check via curl needs cookie `ethiotech-demo-user=<urlencoded JSON {id,email}>`.
 - Mock smoke test: `npx -y tsx <script>.mts` importing `file:///C:/.../lib/demo/mock-client.ts`.
 
 ## 9. Last updated
-- 2026-11-05: growth + operations pages on real data, seeded goals; deployed; portfolio updated; DONE.
+- 2026-11-05: user_segments data model (SQL 05 + demo seed) replaces estimated growth shares; deployed.

@@ -11,23 +11,33 @@ const num = (n: number) => Math.round(n).toLocaleString("en-US")
 const pct = (now: number, before: number) => (before ? Math.round(((now - before) / before) * 1000) / 10 : 0)
 const monthName = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })
 
-// The schema has no channel/city columns, so these shares are applied to the real user total
-// and labelled as estimates in the UI.
-const CHANNEL_SHARES: [string, number][] = [
-  ["Organic / word of mouth", 0.42],
-  ["Telegram & social", 0.26],
-  ["Merchant referrals", 0.18],
-  ["Paid ads", 0.09],
-  ["Direct", 0.05],
-]
-const CITY_SHARES: [string, number][] = [
-  ["Addis Ababa", 0.56],
-  ["Dire Dawa", 0.12],
-  ["Mekelle", 0.1],
-  ["Bahir Dar", 0.08],
-  ["Hawassa", 0.07],
-  ["Other", 0.07],
-]
+type Segment = { label: string; users: number; prev: number | null; share: number }
+
+// Latest-month user_segments rows for one dimension, with the previous month for MoM change.
+function segmentsFor(rows: any[], dimension: string, asOf: string, prevAsOf?: string): Segment[] {
+  const byMonth = (d: string) => rows.filter((r) => r.dimension === dimension && String(r.as_of).slice(0, 10) === d)
+  const now = byMonth(asOf)
+  const before = prevAsOf ? byMonth(prevAsOf) : []
+  const total = now.reduce((a, r) => a + Number(r.users || 0), 0)
+  return now
+    .map((r) => {
+      const p = before.find((b) => b.label === r.label)
+      const users = Number(r.users || 0)
+      return { label: r.label, users, prev: p ? Number(p.users || 0) : null, share: total ? users / total : 0 }
+    })
+    .sort((a, b) => b.users - a.users)
+}
+
+function Change({ s }: { s: Segment }) {
+  if (s.prev === null) return null
+  const c = pct(s.users, s.prev)
+  return (
+    <span className={c >= 0 ? "text-emerald-600" : "text-red-600"}>
+      {c >= 0 ? "+" : ""}
+      {c}%
+    </span>
+  )
+}
 
 function Empty({ user, title, body, href, cta }: { user: any; title: string; body: string; href: string; cta: string }) {
   return (
@@ -69,6 +79,12 @@ export default async function GrowthPage() {
     return <Empty user={user} title="No metrics yet" body="Record your first month of metrics on the dashboard." href="/dashboard" cta="Go to Dashboard" />
 
   const total = Number(latest.users_total || 0)
+  const { data: segRaw } = await supabase.from("user_segments").select("*").eq("startup_id", startup.id)
+  const latestDate = String(latest.metric_date).slice(0, 10)
+  const prevDate = prev ? String(prev.metric_date).slice(0, 10) : undefined
+  const channels = segmentsFor(segRaw ?? [], "channel", latestDate, prevDate)
+  const cities = segmentsFor(segRaw ?? [], "city", latestDate, prevDate)
+  const asOfLabel = monthName(latest.metric_date)
   const active = Number(latest.users_active || 0)
   const added = Number(latest.users_new || 0)
   // Retention: share of last month's users still counted this month (total minus new signups).
@@ -129,19 +145,23 @@ export default async function GrowthPage() {
           <Card className="p-6">
             <div className="mb-4">
               <h3 className="text-lg font-semibold text-card-foreground">Acquisition Channels</h3>
-              <p className="text-sm text-muted-foreground">Estimated split of {num(total)} total users</p>
+              <p className="text-sm text-muted-foreground">
+                {channels.length
+                  ? `${num(channels.reduce((a, c) => a + c.users, 0))} users by signup channel, ${asOfLabel}`
+                  : "No channel data for the latest month"}
+              </p>
             </div>
             <div className="space-y-4">
-              {CHANNEL_SHARES.map(([channel, share]) => (
-                <div key={channel} className="space-y-2">
+              {channels.map((c) => (
+                <div key={c.label} className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-card-foreground">{channel}</span>
+                    <span className="text-sm font-medium text-card-foreground">{c.label}</span>
                     <span className="text-sm text-muted-foreground">
-                      {num(total * share)} ({Math.round(share * 100)}%)
+                      {num(c.users)} ({Math.round(c.share * 100)}%) <Change s={c} />
                     </span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-secondary">
-                    <div className="h-full bg-primary" style={{ width: `${share * 100}%` }} />
+                    <div className="h-full bg-primary" style={{ width: `${c.share * 100}%` }} />
                   </div>
                 </div>
               ))}
@@ -151,21 +171,25 @@ export default async function GrowthPage() {
           <Card className="p-6">
             <div className="mb-4">
               <h3 className="text-lg font-semibold text-card-foreground">Geographic Distribution</h3>
-              <p className="text-sm text-muted-foreground">Estimated users across Ethiopia</p>
+              <p className="text-sm text-muted-foreground">
+                {cities.length ? `Users by city, ${asOfLabel}` : "No city data for the latest month"}
+              </p>
             </div>
             <div className="space-y-3">
-              {CITY_SHARES.map(([city, share]) => (
-                <div key={city} className="flex items-center justify-between rounded-lg border border-border p-3">
+              {cities.map((c) => (
+                <div key={c.label} className="flex items-center justify-between rounded-lg border border-border p-3">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                       <Globe className="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                      <p className="font-medium text-card-foreground">{city}</p>
-                      <p className="text-sm text-muted-foreground">{Math.round(share * 100)}% of total</p>
+                      <p className="font-medium text-card-foreground">{c.label}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {Math.round(c.share * 100)}% of total <Change s={c} />
+                      </p>
                     </div>
                   </div>
-                  <p className="font-semibold text-card-foreground">{num(total * share)}</p>
+                  <p className="font-semibold text-card-foreground">{num(c.users)}</p>
                 </div>
               ))}
             </div>
