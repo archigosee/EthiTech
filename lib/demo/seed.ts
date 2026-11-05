@@ -129,7 +129,12 @@ export function createSeed(): DemoDb {
       created_at: now,
       updated_at: now,
     })),
-    goals: [],
+    goals: [
+      { id: "demo-goal-1", startup_id: STARTUP_ID, title: "Reach 1M ETB MRR", description: "Monthly recurring revenue target", target_value: 1000000, current_value: latest.mrr, metric_type: "revenue", target_date: "2027-06-30", status: "in_progress", created_at: now, updated_at: now },
+      { id: "demo-goal-2", startup_id: STARTUP_ID, title: "10,000 active users", description: "Monthly active merchants and customers", target_value: 10000, current_value: latest.users_active, metric_type: "users", target_date: "2027-03-31", status: "in_progress", created_at: now, updated_at: now },
+      { id: "demo-goal-3", startup_id: STARTUP_ID, title: "Hire 30 team members", description: "Grow engineering and sales", target_value: 30, current_value: 24, metric_type: "team", target_date: "2027-01-31", status: "in_progress", created_at: now, updated_at: now },
+      { id: "demo-goal-4", startup_id: STARTUP_ID, title: "Close seed round", description: "Seed led by Blue Nile Ventures", target_value: 12000000, current_value: 12000000, metric_type: "funding", target_date: "2024-09-30", status: "completed", created_at: now, updated_at: now },
+    ],
     alerts: [
       {
         id: "demo-alert-1",
