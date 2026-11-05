@@ -18,7 +18,7 @@
 
 ## 4. Key paths
 - `lib/supabase/{server,client}.ts`: Supabase clients (return the demo mock when env vars are missing)
-- `lib/demo/seed.ts`: demo user (demo@ethiotech.et / demo1234) + seeded "Addis Pay" startup, 12 months metrics, funding, expenses, alerts, settings
+- `lib/demo/seed.ts`: demo user (demo@ethiotech.et / demo1234) + seeded "Addis Pay" startup, 12 months metrics, funding, expenses, goals, alerts, settings
 - `lib/demo/mock-client.ts`: `isDemoMode()`, in-memory query-builder mock (server), demo cookie `ethiotech-demo-user`
 - `lib/demo/browser-client.ts`: demo sign-in/sign-up/sign-out (sets the cookie)
 - `proxy.ts`: Next 16 proxy (auth gate for protected routes)
@@ -46,10 +46,10 @@
 - [x] Build passes; all main pages render in demo mode (checked live with demo cookie)
 - [x] Record-data forms (monthly metrics, expense, funding round) on dashboard + finance; tested live in browser
 - [x] Finance page reads real data
-- [ ] growth/operations pages read real data (still hardcoded arrays in the page files)
+- [x] growth/operations pages read real data (metrics, goals, alerts; channel/city split is an estimate on real user total)
 - [x] DEMO MODE badge (app/layout.tsx), demo creds on login, README, .env.example
 - [x] Deployed: https://ethiotech-demo.vercel.app (project ethiotech-demo; Git integration disconnected)
-- [ ] Portfolio updated
+- [x] Portfolio updated (live link + new summary) — project DONE 2026-11-05
 
 ## 8. Gotchas
 - Client charts (revenue, user growth) fetch on mount; dashboard passes a `key` from latest metric updated_at so they remount after saves.
@@ -59,7 +59,9 @@
 - Demo writes live in server memory (globalThis): they reset on cold start and may not show across Vercel instances.
 - Mock implements only eq filters; add methods to `DemoQuery` if pages start using gte/in/etc.
 - `.env*` is gitignored with `!.env.example` exception.
+- Schema has no acquisition-channel/city columns: growth page applies fixed shares (CHANNEL_SHARES/CITY_SHARES) to users_total, labelled "Estimated".
+- Live check via curl needs cookie `ethiotech-demo-user=<urlencoded JSON {id,email}>`.
 - Mock smoke test: `npx -y tsx <script>.mts` importing `file:///C:/.../lib/demo/mock-client.ts`.
 
 ## 9. Last updated
-- 2026-11-04: demo mode, record-data forms, finance page on real data, StatCard units; deployed.
+- 2026-11-05: growth + operations pages on real data, seeded goals; deployed; portfolio updated; DONE.
