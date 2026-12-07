@@ -4,14 +4,14 @@ import { Card } from "@/components/ui/card"
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 
 const SAMPLE = [
-  { name: "Salaries", value: 45, color: "hsl(var(--chart-1))" },
-  { name: "Marketing", value: 20, color: "hsl(var(--chart-2))" },
-  { name: "Infrastructure", value: 15, color: "hsl(var(--chart-3))" },
-  { name: "Operations", value: 12, color: "hsl(var(--chart-4))" },
-  { name: "Other", value: 8, color: "hsl(var(--chart-5))" },
+  { name: "Salaries", value: 45, color: "var(--chart-1)" },
+  { name: "Marketing", value: 20, color: "var(--chart-2)" },
+  { name: "Infrastructure", value: 15, color: "var(--chart-3)" },
+  { name: "Operations", value: 12, color: "var(--chart-4)" },
+  { name: "Other", value: 8, color: "var(--chart-5)" },
 ]
 
-const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"]
+const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
 
 // Pass real totals per category; falls back to sample percentages when none are given.
 export function ExpenseBreakdown({ items }: { items?: { name: string; value: number }[] }) {
@@ -40,8 +40,8 @@ export function ExpenseBreakdown({ items }: { items?: { name: string; value: num
           </Pie>
           <Tooltip
             contentStyle={{
-              backgroundColor: "hsl(var(--popover))",
-              border: "1px solid hsl(var(--border))",
+              backgroundColor: "var(--popover)",
+              border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
             }}
           />

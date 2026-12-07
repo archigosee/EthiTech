@@ -4,10 +4,10 @@ import { Card } from "@/components/ui/card"
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 
 const data = [
-  { name: "Local VCs", value: 45, color: "hsl(var(--chart-1))" },
-  { name: "International VCs", value: 30, color: "hsl(var(--chart-2))" },
-  { name: "Angel Investors", value: 15, color: "hsl(var(--chart-3))" },
-  { name: "Government", value: 10, color: "hsl(var(--chart-4))" },
+  { name: "Local VCs", value: 45, color: "var(--chart-1)" },
+  { name: "International VCs", value: 30, color: "var(--chart-2)" },
+  { name: "Angel Investors", value: 15, color: "var(--chart-3)" },
+  { name: "Government", value: 10, color: "var(--chart-4)" },
 ]
 
 export function InvestorNetworkChart() {
@@ -27,8 +27,8 @@ export function InvestorNetworkChart() {
             </Pie>
             <Tooltip
               contentStyle={{
-                backgroundColor: "hsl(var(--popover))",
-                border: "1px solid hsl(var(--border))",
+                backgroundColor: "var(--popover)",
+                border: "1px solid var(--border)",
                 borderRadius: "var(--radius)",
               }}
             />

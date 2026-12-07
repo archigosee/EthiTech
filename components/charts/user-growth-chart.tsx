@@ -57,16 +57,16 @@ export function UserGrowthChart({ startupId }: UserGrowthChartProps) {
       </div>
       <ResponsiveContainer width="100%" height={300}>
         <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
           <XAxis
             dataKey="month"
-            stroke="hsl(var(--muted-foreground))"
+            stroke="var(--muted-foreground)"
             fontSize={12}
             tickLine={false}
             axisLine={false}
           />
           <YAxis
-            stroke="hsl(var(--muted-foreground))"
+            stroke="var(--muted-foreground)"
             fontSize={12}
             tickLine={false}
             axisLine={false}
@@ -74,18 +74,18 @@ export function UserGrowthChart({ startupId }: UserGrowthChartProps) {
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "hsl(var(--popover))",
-              border: "1px solid hsl(var(--border))",
+              backgroundColor: "var(--popover)",
+              border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
             }}
-            labelStyle={{ color: "hsl(var(--popover-foreground))" }}
+            labelStyle={{ color: "var(--popover-foreground)" }}
           />
           <Line
             type="monotone"
             dataKey="users"
-            stroke="hsl(var(--chart-2))"
+            stroke="var(--chart-2)"
             strokeWidth={2}
-            dot={{ fill: "hsl(var(--chart-2))", r: 4 }}
+            dot={{ fill: "var(--chart-2)", r: 4 }}
           />
         </LineChart>
       </ResponsiveContainer>
