@@ -124,7 +124,7 @@ export default function LandingPage() {
             Built for Ethiopian Startups
           </Badge>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-balance mb-6">
-            The Analytics Platform Ethiopian Startups Trust
+            Know your runway before your investors ask
           </h1>
           <p className="text-xl text-muted-foreground text-balance mb-8">
             Track KPIs, monitor health scores, and make data-driven decisions with the dashboard built specifically for
@@ -180,27 +180,6 @@ export default function LandingPage() {
               </CardHeader>
             </Card>
           ))}
-        </div>
-      </section>
-
-      {/* Social Proof */}
-      <section className="container py-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Trusted by Ethiopian Startups</h2>
-          <div className="mt-12 grid gap-8 sm:grid-cols-3">
-            <div>
-              <div className="text-4xl font-bold text-primary">247+</div>
-              <div className="text-sm text-muted-foreground mt-2">Active Startups</div>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-primary">ETB 145M+</div>
-              <div className="text-sm text-muted-foreground mt-2">Tracked Funding</div>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-primary">98%</div>
-              <div className="text-sm text-muted-foreground mt-2">Satisfaction Rate</div>
-            </div>
-          </div>
         </div>
       </section>
 
