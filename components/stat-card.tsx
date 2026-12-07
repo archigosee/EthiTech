@@ -13,8 +13,9 @@ interface StatCardProps {
 }
 
 export function StatCard({ title, value, change, changeLabel, changeUnit = "%", icon: Icon, iconColor = "text-primary" }: StatCardProps) {
-  const isPositive = change && change > 0
-  const isNegative = change && change < 0
+  // Plain booleans: with `change && ...`, a change of 0 rendered a stray "0" next to the value.
+  const isPositive = change !== undefined && change > 0
+  const isNegative = change !== undefined && change < 0
 
   return (
     <Card className="p-6">
