@@ -52,7 +52,8 @@ export function createSeed(): DemoDb {
       profit: revenue - expenses,
       users_total: usersTotal,
       users_active: Math.round(usersTotal * 0.46),
-      users_new: Math.round(usersTotal * 0.12),
+      // Users grow 14% a month, so new signups must cover that plus some churn (about 5%).
+      users_new: Math.round(usersTotal * 0.17),
       mrr: revenue,
       arr: revenue * 12,
       burn_rate: burn,
