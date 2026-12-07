@@ -21,26 +21,26 @@ export function RegionalDistributionChart() {
       </div>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
           <XAxis
             dataKey="region"
-            stroke="hsl(var(--muted-foreground))"
+            stroke="var(--muted-foreground)"
             fontSize={12}
             tickLine={false}
             axisLine={false}
           />
-          <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+          <YAxis stroke="var(--muted-foreground)" fontSize={12} tickLine={false} axisLine={false} />
           <Tooltip
             contentStyle={{
-              backgroundColor: "hsl(var(--popover))",
-              border: "1px solid hsl(var(--border))",
+              backgroundColor: "var(--popover)",
+              border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
             }}
-            labelStyle={{ color: "hsl(var(--popover-foreground))" }}
+            labelStyle={{ color: "var(--popover-foreground)" }}
           />
           <Legend />
-          <Bar dataKey="startups" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} name="Startups" />
-          <Bar dataKey="funding" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} name="Funding (M ETB)" />
+          <Bar dataKey="startups" fill="var(--chart-1)" radius={[4, 4, 0, 0]} name="Startups" />
+          <Bar dataKey="funding" fill="var(--chart-2)" radius={[4, 4, 0, 0]} name="Funding (M ETB)" />
         </BarChart>
       </ResponsiveContainer>
     </Card>

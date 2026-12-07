@@ -70,16 +70,16 @@ export function GrowthProjections({ startupId, historicalMetrics }: GrowthProjec
       {historicalMetrics && historicalMetrics.length >= 3 ? (
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={projectionData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
             <XAxis
               dataKey="month"
-              stroke="hsl(var(--muted-foreground))"
+              stroke="var(--muted-foreground)"
               fontSize={12}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
-              stroke="hsl(var(--muted-foreground))"
+              stroke="var(--muted-foreground)"
               fontSize={12}
               tickLine={false}
               axisLine={false}
@@ -87,8 +87,8 @@ export function GrowthProjections({ startupId, historicalMetrics }: GrowthProjec
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "hsl(var(--popover))",
-                border: "1px solid hsl(var(--border))",
+                backgroundColor: "var(--popover)",
+                border: "1px solid var(--border)",
                 borderRadius: "var(--radius)",
               }}
             />
@@ -96,18 +96,18 @@ export function GrowthProjections({ startupId, historicalMetrics }: GrowthProjec
             <Line
               type="monotone"
               dataKey="actual"
-              stroke="hsl(var(--chart-1))"
+              stroke="var(--chart-1)"
               strokeWidth={2}
-              dot={{ fill: "hsl(var(--chart-1))", r: 4 }}
+              dot={{ fill: "var(--chart-1)", r: 4 }}
               name="Actual"
             />
             <Line
               type="monotone"
               dataKey="projected"
-              stroke="hsl(var(--chart-2))"
+              stroke="var(--chart-2)"
               strokeWidth={2}
               strokeDasharray="5 5"
-              dot={{ fill: "hsl(var(--chart-2))", r: 4 }}
+              dot={{ fill: "var(--chart-2)", r: 4 }}
               name="Projected"
             />
           </LineChart>

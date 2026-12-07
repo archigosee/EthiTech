@@ -48,24 +48,24 @@ export function FinancialAnalysis({ startupId }: FinancialAnalysisProps) {
         <AreaChart data={data}>
           <defs>
             <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0} />
+              <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="hsl(var(--chart-3))" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="hsl(var(--chart-3))" stopOpacity={0} />
+              <stop offset="5%" stopColor="var(--chart-3)" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="var(--chart-3)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
           <XAxis
             dataKey="month"
-            stroke="hsl(var(--muted-foreground))"
+            stroke="var(--muted-foreground)"
             fontSize={12}
             tickLine={false}
             axisLine={false}
           />
           <YAxis
-            stroke="hsl(var(--muted-foreground))"
+            stroke="var(--muted-foreground)"
             fontSize={12}
             tickLine={false}
             axisLine={false}
@@ -73,8 +73,8 @@ export function FinancialAnalysis({ startupId }: FinancialAnalysisProps) {
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "hsl(var(--popover))",
-              border: "1px solid hsl(var(--border))",
+              backgroundColor: "var(--popover)",
+              border: "1px solid var(--border)",
               borderRadius: "var(--radius)",
             }}
           />
@@ -82,14 +82,14 @@ export function FinancialAnalysis({ startupId }: FinancialAnalysisProps) {
           <Area
             type="monotone"
             dataKey="revenue"
-            stroke="hsl(var(--chart-1))"
+            stroke="var(--chart-1)"
             fill="url(#colorRevenue)"
             name="Revenue"
           />
           <Area
             type="monotone"
             dataKey="expenses"
-            stroke="hsl(var(--chart-3))"
+            stroke="var(--chart-3)"
             fill="url(#colorExpenses)"
             name="Expenses"
           />
